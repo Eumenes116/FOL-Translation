@@ -1,0 +1,94 @@
+<!Doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>Happy Zappy FOL Translation</title>
+</head>
+<body>
+	<h1>Happy Zappy FOL Translation</h1>
+	<p id="trans">Translate: <b id="question">Every cat is fluffy.</b></p>
+	<p id="cong" style="display: none;">All done!</p>
+	<p id="domain">Domain: all animals | Cx: x is a cat, Fx: x is fluffy</p>
+	<input type="text" autofocus id="answer">
+	<button id="submit" onclick="check()">submit</button>
+	<button id="next" onclick="next()">next</button>
+	<button id="restart" onclick="restart()" style="display: none;">Again?</button> 
+	<p id="result"></p>
+	<div>
+		<button onclick="add('∀')">∀</button>
+		<button onclick="add('∃')">∃</button>
+		<button onclick="add('¬')">¬</button>
+		<button onclick="add('&')">&</button>
+		<button onclick="add('∨')">∨</button>
+		<button onclick="add('→')">→</button>
+		<button onclick="add('↔')">↔</button>
+	
+	</div>
+	<p>You can type A! for ∀, E! for ∃, ~ for ¬, v for ∨, -> for →, <-> for ↔.</p>
+	
+	<script>
+		let questions = [
+		{ 
+			q: "Every cat is fluffy.",
+			d: "Domain: all animals | Cx: x is a cat, Fx: x is fluffy",
+			a: "∀x(Cx→Fx)"
+		},
+		{
+			q: "Some dog is hairy.",
+			d: "Domain: all animals | Dx: x is a dog, Hx: x is hairy",
+			a: "∃x(Dx&Hx)"
+		}
+		];
+		let current = 0;
+		function check() {
+		let userans = document.getElementById("answer").value;
+		userans = userans.replaceAll(" ","");
+		userans = userans.replaceAll("<->","↔");
+		userans = userans.replaceAll("->","→");
+		userans = userans.replaceAll("v","∨");
+		userans = userans.replaceAll("~","¬");
+		userans = userans.replaceAll("A!","∀");
+		userans = userans.replaceAll("E!","∃");
+			if (userans === questions[current].a) {
+			document.getElementById("result").innerText = ":) Good!";
+			} else {document.getElementById("result").innerText = ":( Try again!"
+			}
+			}
+		function next() {
+		current = current + 1;
+			if (current >= questions.length) {
+			document.getElementById("trans").style.display = "none";
+			document.getElementById("domain").innerText = "";
+			document.getElementById("answer").style.display = "none";
+			document.getElementById("result").innerText = "";
+			document.getElementById("restart").style.display = "inline";
+			document.getElementById("submit").style.display = "none";
+			document.getElementById("next").style.display = "none";
+			document.getElementById("cong").style.display = "";
+			return;
+		}
+			document.getElementById("question").innerText = questions[current].q;
+			document.getElementById("domain").innerText = questions[current].d;
+			document.getElementById("answer").value = "";
+			document.getElementById("result").innerText = "";
+		}
+		function restart() {
+		current = 0;
+		document.getElementById("trans").style.display = "";
+		document.getElementById("question").innerText = questions[0].q;
+		document.getElementById("domain").innerText = questions[0].d;
+		document.getElementById("answer").style.display = "inline";
+		document.getElementById("answer").value = "";
+		document.getElementById("result").innerText = "";
+		document.getElementById("restart").style.display = "none";
+		document.getElementById("submit").style.display = "inline";
+		document.getElementById("next").style.display = "inline";
+		document.getElementById("cong").style.display = "none";
+		}
+		function add(symbol) {
+			document.getElementById("answer").value += symbol;
+			document.getElementById("answer").focus();
+		} 
+	</script>
+</body>
+</html>
