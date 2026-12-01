@@ -2,18 +2,59 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
-	<title>Happy Zappy FOL Translation</title>
+	<title>Happy Zappy FOL Translation</title>	<style>
+		body {
+			font-family: Arial, sans-serif;
+			max-width: 600px;
+			margin: 40px auto;
+			padding: 0 20px;
+			line-height: 1.6;
+		}
+		input {
+			font-size: 16px;
+			padding: 6px 10px;
+			width: 260px;
+		}
+		button {
+			font-size: 16px;
+			padding: 6px 12px;
+			margin: 2px;
+			cursor: pointer;
+		}
+	</style>
 </head>
 <body>
 	<h1>Happy Zappy FOL Translation</h1>
-	<p id="trans">Translate: <b id="question">Every cat is fluffy.</b></p>
+	<div id="menu">
+	<h2>Select Level</h2>
+	<div>
+	<button onclick="level('Level 1: Basic')">Level 1: Basic</button>
+	</div>
+	<div>
+	<button onclick="level('Level 2: Advanced')">Level 2: Advanced</button>
+	</div>
+	<div>
+	<button onclick="level('Level 3: More Advanced')">Level 3: More 	Advanced</button>
+	</div>
+	<div>
+	<button onclick="level('Level 4: Difficult')">Level 4: Difficult</button>
+	</div>
+	</div>
+	
+	<div id="quiz" style="display: none;">
+	<p id="status"></p>
+	<p id="trans">Translate: <b id="question"></b></p>
 	<p id="cong" style="display: none;">All done!</p>
-	<p id="domain">Domain: all animals | Cx: x is a cat, Fx: x is fluffy</p>
+	<p id="domain"></p>
 	<input type="text" autofocus id="answer">
 	<button id="submit" onclick="check()">submit</button>
 	<button id="next" onclick="next()">next</button>
-	<button id="restart" onclick="restart()" style="display: none;">Again?</button> 
-	<p id="result"></p>
+	<button id="restart" onclick="restart()" style="display: none;">Again?
+	</button> 
+	<div style="margin: 10px 0;">
+	<button id="hint" onclick="hint()">Want a hint?</button></div>
+	<button id="reveal" onclick="reveal()">Want an answer?</button>
+	<p id="result" style="margin: 10px 0;"></p>
 	<div>
 		<button onclick="add('∀')">∀</button>
 		<button onclick="add('∃')">∃</button>
@@ -22,23 +63,301 @@
 		<button onclick="add('∨')">∨</button>
 		<button onclick="add('→')">→</button>
 		<button onclick="add('↔')">↔</button>
-	
 	</div>
 	<p>You can type A! for ∀, E! for ∃, ~ for ¬, v for ∨, -> for →, <-> for ↔.</p>
+	<button onclick="menu()">Back to Menu</button>
+	</div>
+
 	
 	<script>
+		let score = 0;
+		let solved = false;	
+let allquestions = [
+	{
+		level: "Level 1: Basic",
+		q: "Every cat is fluffy.",
+		d: "Domain: all animals | Cx: x is a cat, Fx: x is fluffy",
+		a: ["∀x(Cx→Fx)", "∀y(Cy→Fy)"],
+		t: "'Every A is B' almost always pairs ∀ with →."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "Some dog is hairy.",
+		d: "Domain: all animals | Dx: x is a dog, Hx: x is hairy",
+		a: ["∃x(Dx&Hx)", "∃x(Hx&Dx)"],
+		t: "'Some A is B' almost always pairs ∃ with &."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "Ricky is a person.",
+		d: "Domain: all animals | Px: x is a person, Ricky=r",
+		a: ["Pr"],
+		t: "We do not need a quantifier this time."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "Soft and light things are comforting.",
+		d: "Domain: everything | Sx: x is soft, Lx: x is light, Cx: x is comforting",
+		a: ["∀x((Sx&Lx)→Cx)"],
+		t: "The subject has two properties at the same time."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "No snake is warm-blooded.",
+		d: "Domain: all animals | Sx: x is a snake, Wx: x is warm-blooded",
+		a: ["∀x(Sx→¬Wx)", "¬∃x(Sx&Wx)", "¬∃x(Wx&Sx)"],
+		t: "'No A is B' can be translated as 'Every A is not B' or 'There is no A that is B'."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "Some birds cannot fly.",
+		d: "Domain: all animals | Bx: x is a bird, Fx: x can fly",
+		a: ["∃x(Bx&¬Fx)", "∃x(¬Fx&Bx)"],
+		t: "Combine 'some' (∃) with '&' and negate the second predicate."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "Not every book is interesting.",
+		d: "Domain: everything | Bx: x is a book, Ix: x is interesting",
+		a: ["¬∀x(Bx→Ix)", "∃x(Bx&¬Ix)"],
+		t: "You can either negate 'Every book is interesting' or say 'Some book is not interesting'."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "Either Alice or Bob is tall.",
+		d: "Domain: persons | Tx: x is tall, Alice=a, Bob=b",
+		a: ["Ta∨Tb", "Tb∨Ta"],
+		t: "No quantifiers needed here—just two constants and '∨'."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "Every apple is either red or green.",
+		d: "Domain: everything | Ax: x is an apple, Rx: x is red, Gx: x is green",
+		a: ["∀x(Ax→(Rx∨Gx))", "∀x(Ax→(Gx∨Rx))"],
+		t: "Put the disjunction (∨) inside the consequent of the conditional."
+	},
+	{
+		level: "Level 1: Basic",
+		q: "Max is a friendly dog.",
+		d: "Domain: all animals | Dx: x is a dog, Fx: x is friendly, Max=m",
+		a: ["Dm&Fm", "Fm&Dm"],
+		t: "Assign both predicates to the constant m."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "None but the bold win the prize.",
+		d: "Domain: persons | Bx: x is bold, Wx: x wins the prize",
+		a: ["∀x(Wx→Bx)", "∀y(Wy→By)", "¬∃x(Wx&¬Bx)"],
+		t: "'Only A is B'-like sentences are usually translated as (B → A)."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "All lawyers admire money.",
+		d: "Domain: everything | Lx: x is a lawyer, Mx: x is money, Axy: x admires y",
+		a: ["∀x∀y((Lx&My)→Axy)", "∀x(Lx→∀y(My→Axy))"],
+		t: "Specify arguments first and formulate a predicate last."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "Cats and birds annoy Max.",
+		d: "Domain: all animals | Cx: x is a cat, Bx: x is a bird, Axy: x annoys y, Max=m",
+		a: ["∀x((Cx∨Bx)→Axm)", "∀x((Bx∨Cx)→Axm)"],
+		t: "'and' here is deceiving. Nothing can be both a cat and a bird."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "No student in the room raised a question.",
+		d: "Domain: persons | Sx: x is a student, Rx: x is in the room, Qx: x raised a question",
+		a: ["∀x((Sx&Rx)→¬Qx)", "¬∃x((Sx&Rx)&Qx)", "¬∃x(Sx&Rx&Qx)"],
+		t: "All students in the room did not raise a question."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "Only citizens can vote.",
+		d: "Domain: persons | Cx: x is a citizen, Vx: x can vote",
+		a: ["∀x(Vx→Cx)", "¬∃x(Vx&¬Cx)"],
+		t: "Remember: 'Only A are B' means 'If x is B, then x is A'."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "No one who is tired works efficiently.",
+		d: "Domain: persons | Tx: x is tired, Wx: x works efficiently",
+		a: ["∀x(Tx→¬Wx)", "¬∃x(Tx&Wx)"],
+		t: "Treat 'No one who is A is B' just like 'No A is B'."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "Every dog chases every cat.",
+		d: "Domain: all animals | Dx: x is a dog, Cx: x is a cat, Hxy: x chases y",
+		a: ["∀x∀y((Dx&Cy)→Hxy)", "∀x(Dx→∀y(Cy→Hxy))"],
+		t: "You need two universal quantifiers for two different animals."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "Nothing is both a square and a circle.",
+		d: "Domain: everything | Sx: x is a square, Cx: x is a circle",
+		a: ["¬∃x(Sx&Cx)", "∀x¬(Sx&Cx)", "∀x(Sx→¬Cx)"],
+		t: "Negate the existence of something with both properties."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "A student passes only if she studies.",
+		d: "Domain: persons | Sx: x is a student, Px: x passes, Tx: x studies",
+		a: ["∀x((Sx&Px)→Tx)", "∀x(Sx→(Px→Tx))"],
+		t: "'A only if B' translates to (A → B)."
+	},
+	{
+		level: "Level 2: Advanced",
+		q: "Every philosopher admires Plato.",
+		d: "Domain: persons | Px: x is a philosopher, Axy: x admires y, Plato=p",
+		a: ["∀x(Px→Axp)"],
+		t: "Use one universal quantifier and plug the constant p into the second slot."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "Every chef uses some spice.",
+		d: "Domain: everything | Cx: x is a chef, Sx: x is a spice, Uxy: x uses y",
+		a: ["∀x(Cx→∃y(Sy&Uxy))", "∀x(Cx→∃y(Uxy&Sy))"],
+		t: "For every chef, there is some spice and the chef uses it."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "There is a spice that every chef uses.",
+		d: "Domain: everything | Cx: x is a chef, Sx: x is a spice, Uxy: x uses y",
+		a: ["∃y(Sy&∀x(Cx→Uxy))", "∃x(Sx&∀y(Cy→Uyx))"],
+		t: "For some spice, every chef uses it."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "Nobody trusts everyone they meet.",
+		d: "Domain: persons | Mxy: x meets y, Txy: x trusts y",
+		a: ["¬∃x∀y(Mxy→Txy)", "∀x¬∀y(Mxy→Txy)", "∀x∃y(Mxy&¬Txy)"],
+		t: "For everyone, it is not that she trusts everyone she meets."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "Everyone loves someone.",
+		d: "Domain: persons | Lxy: x loves y",
+		a: ["∀x∃yLxy", "∀y∃xLyx"],
+		t: "For each person x, there is at least one person y whom x loves."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "Someone is loved by everyone.",
+		d: "Domain: persons | Lxy: x loves y",
+		a: ["∃y∀xLxy", "∃x∀yLyx"],
+		t: "Put the existential quantifier first—one single person is loved by all."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "No one knows everything.",
+		d: "Domain: everything | Px: x is a person, Kxy: x knows y",
+		a: ["¬∃x(Px&∀yKxy)", "∀x(Px→¬∀yKxy)", "∀x(Px→∃y¬Kxy)"],
+		t: "Watch the domain! Restrict x to persons, while y ranges over everything."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "Some doctor treats every patient.",
+		d: "Domain: persons | Dx: x is a doctor, Px: x is a patient, Txy: x treats y",
+		a: ["∃x(Dx&∀y(Py→Txy))"],
+		t: "Start with 'There is some x who is a doctor, and for every y...'"
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "Every lock has a key that opens it.",
+		d: "Domain: everything | Lx: x is a lock, Kx: x is a key, Oxy: x opens y",
+		a: ["∀x(Lx→∃y(Ky&Oyx))", "∀x(Lx→∃y(Oyx&Ky))"],
+		t: "Pay attention to the argument order in Oxy: the key opens the lock."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "Someone likes everyone who likes her.",
+		d: "Domain: persons | Lxy: x likes y",
+		a: ["∃x∀y(Lyx→Lxy)", "∃y∀x(Lxy→Lyx)"],
+		t: "There is some x such that for any y, if y likes x, then x likes y."
+	},
+	{
+		level: "Level 3: More Advanced",
+		q: "Not everyone is taller than someone.",
+		d: "Domain: persons | Txy: x is taller than y",
+		a: ["¬∀x∃yTxy", "∃x¬∃yTxy", "∃x∀y¬Txy"],
+		t: "Negate 'Everyone is taller than someone'."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "Someone respects only those who respect themselves.",
+		d: "Domain: persons | Rxy: x respects y",
+		a: ["∃x∀y(Rxy→Ryy)", "∃y∀x(Ryx→Rxx)"],
+		t: "For someone, if she respects anyone, that one respects herself."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "Not everyone loves anyone someone loves.",
+		d: "Domain: persons | Lxy: x loves y",
+		a: ["¬∀x∀y(∃zLzy→Lxy)", "¬∀x∀y∀z(Lzy→Lxy)"],
+		t: "Be careful with 'anyone' and 'someone': if some z loves y, then x loves y."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "Any student who admires every professor fails to admire herself.",
+		d: "Domain: persons | Sx: x is a student, Px: x is a professor, Axy: x admires y",
+		a: ["∀x((Sx&∀y(Py→Axy))→¬Axx)", "∀x(Sx→(∀y(Py→Axy)→¬Axx))"],
+		t: "Treat a relative pronoun with '&' and deal with 'admire' last while keeping reflexivity in mind."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "Everyone who knows anyone who knows Max knows Max.",
+		d: "Domain: persons | Kxy: x knows y, Max=m",
+		a: ["∀x(∃y(Kxy&Kym)→Kxm)", "∀x∀y((Kxy&Kym)→Kxm)"],
+		t: "'Anyone' inside a relative clause can be written as ∃y in the antecedent (or ∀y outside)."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "No one helps anyone who does not help herself.",
+		d: "Domain: persons | Hxy: x helps y",
+		a: ["∀x∀y(¬Hyy→¬Hxy)", "¬∃x∃y(Hxy&¬Hyy)", "∀x∀y(Hxy→Hyy)"],
+		t: "Equivalently: if x helps y, then y helps herself."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "Someone is admired by everyone who admires anyone.",
+		d: "Domain: persons | Axy: x admires y",
+		a: ["∃x∀y(∃zAyz→Ayx)", "∃x∀y∀z(Ayz→Ayx)"],
+		t: "There is some x such that if y admires at least one z, then y admires x."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "If anyone solves the puzzle, then everyone will applaud her.",
+		d: "Domain: persons | Sx: x solves the puzzle, Axy: x applauds y",
+		a: ["∀x(Sx→∀yAyx)", "∀x∀y(Sx→Ayx)"],
+		t: "Here 'anyone' takes wide scope (∀x at the very front) so 'her' stays bound."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "Every critic only praises critics who praise her.",
+		d: "Domain: persons | Cx: x is a critic, Pxy: x praises y",
+		a: ["∀x(Cx→∀y(Pxy→(Cy&Pyx)))", "∀x∀y((Cx&Pxy)→(Cy&Pyx))"],
+		t: "If a critic x praises y, then y must be both a critic and someone who praises x."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "Anyone who beats everyone who beats her is a champion.",
+		d: "Domain: persons | Bxy: x beats y, Cx: x is a champion",
+		a: ["∀x(∀y(Byx→Bxy)→Cx)"],
+		t: "Nest the 'beats everyone who beats her' condition inside the antecedent."
+	},
+	{
+		level: "Level 4: Difficult",
+		q: "Some spy suspects every spy who does not suspect herself.",
+		d: "Domain: persons | Px: x is a spy, Sxy: x suspects y",
+		a: ["∃x(Px&∀y((Py&¬Syy)→Sxy))"],
+		t: "Build from the outside in: ∃x(Px & ...), then ∀y((Py & ¬Syy) → Sxy)."
+	}
+];
+
 		let questions = [
-		{ 
-			q: "Every cat is fluffy.",
-			d: "Domain: all animals | Cx: x is a cat, Fx: x is fluffy",
-			a: "∀x(Cx→Fx)"
-		},
-		{
-			q: "Some dog is hairy.",
-			d: "Domain: all animals | Dx: x is a dog, Hx: x is hairy",
-			a: "∃x(Dx&Hx)"
-		}
-		];
+		]
+		;
 		let current = 0;
 		function check() {
 		let userans = document.getElementById("answer").value;
@@ -49,9 +368,20 @@
 		userans = userans.replaceAll("~","¬");
 		userans = userans.replaceAll("A!","∀");
 		userans = userans.replaceAll("E!","∃");
-			if (userans === questions[current].a) {
+			if (solved === true) {	document.getElementById("reveal").innerText 			= questions[current].a;}
+			else {
+			if (questions[current].a.includes(userans)) {
 			document.getElementById("result").innerText = ":) Good!";
-			} else {document.getElementById("result").innerText = ":( Try again!"
+			document.getElementById("result").style.color = "green";
+			if (solved === false) {
+			score = score + 1;
+			solved = true;
+			document.getElementById("status").innerText = "Question " + 			(current + 1) + " / " + questions.length + " | Score: " + score + " / "
+			+ questions.length;
+			}
+			} else {document.getElementById("result").innerText = ":( Try again!";
+			document.getElementById("result").style.color = "red";
+			}
 			}
 			}
 		function next() {
@@ -65,30 +395,72 @@
 			document.getElementById("submit").style.display = "none";
 			document.getElementById("next").style.display = "none";
 			document.getElementById("cong").style.display = "";
-			return;
+			document.getElementById("status").innerText = "Final score " + score + 			" / " + questions.length;
+			document.getElementById("reveal").style.display = "none";
+			document.getElementById("hint").style.display = "none";
+			}
+		else {render();
 		}
-			document.getElementById("question").innerText = questions[current].q;
-			document.getElementById("domain").innerText = questions[current].d;
-			document.getElementById("answer").value = "";
-			document.getElementById("result").innerText = "";
 		}
 		function restart() {
 		current = 0;
+		score = 0;
 		document.getElementById("trans").style.display = "";
-		document.getElementById("question").innerText = questions[0].q;
-		document.getElementById("domain").innerText = questions[0].d;
 		document.getElementById("answer").style.display = "inline";
-		document.getElementById("answer").value = "";
-		document.getElementById("result").innerText = "";
 		document.getElementById("restart").style.display = "none";
 		document.getElementById("submit").style.display = "inline";
 		document.getElementById("next").style.display = "inline";
 		document.getElementById("cong").style.display = "none";
+		document.getElementById("reveal").style.display = "";
+		document.getElementById("hint").style.display = "";
+		render();
 		}
 		function add(symbol) {
-			document.getElementById("answer").value += symbol;
-			document.getElementById("answer").focus();
+		let input = document.getElementById("answer");
+		let start = input.selectionStart;
+		let end = input.selectionEnd;
+		input.value = input.value.slice(0, start) + symbol +
+		input.value.slice(end);
+		input.selectionStart = input.selectionEnd = start + symbol.length;
+		input.focus();
 		} 
+		function render() {
+		solved = false;
+		document.getElementById("status").innerText = "Question " + (current + 1) 
+		+ " / " + questions.length + " | Score: " + score + " / "
+		+ questions.length;
+		document.getElementById("question").innerText = questions[current].q;
+		document.getElementById("domain").innerText = questions[current].d;
+		document.getElementById("answer").value = "";
+		document.getElementById("result").innerText = "";
+		document.getElementById("answer").focus();
+		document.getElementById("reveal").innerText = "Want an answer?";
+		document.getElementById("hint").innerText = "Want a hint?";
+		}
+		document.getElementById("answer").addEventListener("keydown", 		function(event) {
+    	if (event.key === "Enter") {
+      check();
+	   }
+		});
+		function reveal() {
+		document.getElementById("reveal").innerText = questions[current].a;
+		solved = true;
+		}
+		function hint() {
+		document.getElementById("hint").innerText = questions[current].t;
+		}
+		function level(difficulty) {
+		questions = allquestions.filter(x => x.level === difficulty);
+		document.getElementById("menu").style.display = "none";
+		document.getElementById("quiz").style.display = "";
+		current = 0;
+		score = 0;
+		restart();
+		}
+		function menu() {
+		document.getElementById("menu").style.display = "";
+		document.getElementById("quiz").style.display = "none";
+		}
 	</script>
 </body>
 </html>
