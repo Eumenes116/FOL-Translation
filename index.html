@@ -328,12 +328,12 @@
 				a: ["∃x∀y(∃zAyz→Ayx)", "∃x∀y∀z(Ayz→Ayx)"],
 				t: "There is some x such that for every y, if y admires at least one z, then y admires x."
 			},
-			{
-				level: "Level 4: Difficult",
-				q: "Everyone who solves the puzzle will be applauded by everyone.",
+			{	
+			level: "Level 4: Difficult",
+				q: "If someone solves the puzzle, then everyone will applaud her.",
 				d: "Domain: persons | Sx: x solves the puzzle, Axy: x applauds y",
 				a: ["∀x(Sx→∀yAyx)", "∀x∀y(Sx→Ayx)"],
-				t: "For every person x, if x solves the puzzle, then every person y applauds x."
+				t: "Here 'someone' in the antecedent takes wide scope ('∀x' at the very front) so 'her' stays bound."
 			},
 			{
 				level: "Level 4: Difficult",
@@ -358,7 +358,7 @@
 			},
 			{
 				level: "Level Max: Challenging",
-				q: "Some critic reviews all and only those critics who do not review themselves.",
+				q: "There is some critic who reviews all and only those critics who do not review themselves.",
 				d: "Domain: persons | Cx: x is a critic, Rxy: x reviews y",
 				a: ["∃x(Cx&∀y(Rxy↔(Cy&¬Ryy)))", "∃x(Cx&∀y((Cy&¬Ryy)↔Rxy))", "∃x(Cx&∀y(Rxy→(Cy&¬Ryy))&∀y((Cy&¬Ryy)→Rxy))"],
 				t: "No hint!"
@@ -400,12 +400,12 @@
 			},
 			{
 				level: "Level Max: Challenging",
-				q: "Every coach who supports all players who support her is supported by all players.",
+				q: "If some coach supports all players who support her, then she is supported by all players.",
 				d: "Domain: persons | Cx: x is a coach, Px: x is a player, Sxy: x supports y",
 				a: ["∀x((Cx&∀y((Py&Syx)→Sxy))→∀y(Py→Syx))", "∀x(Cx→(∀y((Py&Syx)→Sxy)→∀y(Py→Syx)))", "∀x((Cx&∀y((Py&Syx)→Sxy))→∀z(Pz→Szx))"],
 				t: "No hint!"
 			},
-			{
+						{
 				level: "Level Max: Challenging",
 				q: "Everyone wants something she fears and fears something she does not want.",
 				d: "Domain: everything | Px: x is a person, Wxy: x wants y, Fxy: x fears y",
