@@ -99,7 +99,7 @@
 			},
 			{
 				level: "Level 1: Basic",
-				q: "Soft and light things are comforting.",
+				q: "Every soft and light thing is comforting.",
 				d: "Domain: everything | Sx: x is soft, Lx: x is light, Cx: x is comforting",
 				a: ["∀x((Sx&Lx)→Cx)"],
 				t: "The subject has both properties at the same time, so use '&' in the antecedent."
@@ -113,7 +113,7 @@
 			},
 			{
 				level: "Level 1: Basic",
-				q: "Some birds cannot fly.",
+				q: "Some bird cannot fly.",
 				d: "Domain: all animals | Bx: x is a bird, Fx: x can fly",
 				a: ["∃x(Bx&¬Fx)", "∃x(¬Fx&Bx)"],
 				t: "Pair '∃' with '&' and negate the second predicate."
@@ -155,14 +155,14 @@
 			},
 			{
 				level: "Level 2: Advanced",
-				q: "All lawyers admire money.",
+				q: "Every lawyer admires all money.",
 				d: "Domain: everything | Lx: x is a lawyer, Mx: x is money, Axy: x admires y",
 				a: ["∀x∀y((Lx&My)→Axy)", "∀x(Lx→∀y(My→Axy))"],
 				t: "For every x that is a lawyer and every y that is money, x admires y."
 			},
 			{
 				level: "Level 2: Advanced",
-				q: "Cats and birds annoy Max.",
+				q: "Every cat and every bird annoys Max.",
 				d: "Domain: all animals | Cx: x is a cat, Bx: x is a bird, Axy: x annoys y, Max=m",
 				a: ["∀x((Cx∨Bx)→Axm)", "∀x((Bx∨Cx)→Axm)"],
 				t: "'And' is deceiving here—nothing is both a cat and a bird, so use '∨' in the antecedent."
@@ -204,7 +204,7 @@
 			},
 			{
 				level: "Level 2: Advanced",
-				q: "A student passes only if she tries.",
+				q: "Every student passes only if she tries.",
 				d: "Domain: persons | Sx: x is a student, Px: x passes, Tx: x tries",
 				a: ["∀x((Sx&Px)→Tx)", "∀x(Sx→(Px→Tx))"],
 				t: "'A only if B' translates to (A → B)."
@@ -253,7 +253,7 @@
 			},
 			{
 				level: "Level 3: More Advanced",
-				q: "There is a spice that every chef uses.",
+				q: "There is some spice that every chef uses.",
 				d: "Domain: everything | Cx: x is a chef, Sx: x is a spice, Uxy: x uses y",
 				a: ["∃y(Sy&∀x(Cx→Uxy))", "∃x(Sx&∀y(Cy→Uyx))"],
 				t: "There is some spice y such that every chef x uses y."
@@ -267,7 +267,7 @@
 			},
 			{
 				level: "Level 3: More Advanced",
-				q: "Every lock has a key that opens it.",
+				q: "Every lock has some key that opens it.",
 				d: "Domain: everything | Lx: x is a lock, Kx: x is a key, Oxy: x opens y",
 				a: ["∀x(Lx→∃y(Ky&Oyx))", "∀x(Lx→∃y(Oyx&Ky))"],
 				t: "Pay attention to the argument order in Oxy: the key (y) opens the lock (x)."
@@ -330,21 +330,21 @@
 			},
 			{
 				level: "Level 4: Difficult",
-				q: "If anyone solves the puzzle, then everyone will applaud her.",
+				q: "Everyone who solves the puzzle will be applauded by everyone.",
 				d: "Domain: persons | Sx: x solves the puzzle, Axy: x applauds y",
 				a: ["∀x(Sx→∀yAyx)", "∀x∀y(Sx→Ayx)"],
-				t: "Here 'anyone' takes wide scope ('∀x' at the very front) so 'her' stays bound."
+				t: "For every person x, if x solves the puzzle, then every person y applauds x."
 			},
 			{
 				level: "Level 4: Difficult",
-				q: "Every critic only praises critics who praise her.",
+				q: "Every critic praises only critics who praise her.",
 				d: "Domain: persons | Cx: x is a critic, Pxy: x praises y",
 				a: ["∀x(Cx→∀y(Pxy→(Cy&Pyx)))", "∀x∀y((Cx&Pxy)→(Cy&Pyx))"],
 				t: "For every critic x and every y, if x praises y, then y is a critic and y praises x."
 			},
 			{
 				level: "Level 4: Difficult",
-				q: "Anyone who beats everyone who beats her is a champion.",
+				q: "Everyone who beats everyone who beats her is a champion.",
 				d: "Domain: persons | Bxy: x beats y, Cx: x is a champion",
 				a: ["∀x(∀y(Byx→Bxy)→Cx)"],
 				t: "Nest the 'beats everyone who beats her' condition inside the antecedent."
@@ -358,21 +358,21 @@
 			},
 			{
 				level: "Level Max: Challenging",
-				q: "There is a critic who reviews all and only those critics who do not review themselves.",
+				q: "Some critic reviews all and only those critics who do not review themselves.",
 				d: "Domain: persons | Cx: x is a critic, Rxy: x reviews y",
 				a: ["∃x(Cx&∀y(Rxy↔(Cy&¬Ryy)))", "∃x(Cx&∀y((Cy&¬Ryy)↔Rxy))", "∃x(Cx&∀y(Rxy→(Cy&¬Ryy))&∀y((Cy&¬Ryy)→Rxy))"],
 				t: "No hint!"
 			},
 			{
 				level: "Level Max: Challenging",
-				q: "A diplomat is trusted by all diplomats if and only if she trusts all journalists.",
+				q: "Every diplomat is trusted by all diplomats if and only if she trusts all journalists.",
 				d: "Domain: persons | Dx: x is a diplomat, Jx: x is a journalist, Txy: x trusts y",
 				a: ["∀x(Dx→(∀y(Dy→Tyx)↔∀y(Jy→Txy)))", "∀x(Dx→(∀y(Dy→Tyx)↔∀z(Jz→Txz)))"],
 				t: "No hint!"
 			},
 			{
 				level: "Level Max: Challenging",
-				q: "Any author whom some readers praise is envied by some author whom some readers ignore.",
+				q: "Every author whom some reader praises is envied by some author whom some reader ignores.",
 				d: "Domain: persons | Ax: x is an author, Rx: x is a reader, Pxy: x praises y, Exy: x envies y, Ixy: x ignores y",
 				a: ["∀x((Ax&∃y(Ry&Pyx))→∃z(Az&Ezx&∃w(Rw&Iwz)))", "∀x((Ax&∃y(Ry&Pyx))→∃z((Az&∃w(Rw&Iwz))&Ezx))", "∀x∀y((Ax&Ry&Pyx)→∃z(Az&Ezx&∃w(Rw&Iwz)))"],
 				t: "No hint!"
@@ -386,21 +386,21 @@
 			},
 			{
 				level: "Level Max: Challenging",
-				q: "Anyone who defends all those who defend her is defended by all those she defends.",
+				q: "Everyone who defends all those who defend her is defended by all those she defends.",
 				d: "Domain: persons | Dxy: x defends y",
 				a: ["∀x(∀y(Dyx→Dxy)→∀y(Dxy→Dyx))", "∀x(∀y(Dyx→Dxy)→∀z(Dxz→Dzx))"],
 				t: "No hint!"
 			},
 			{
 				level: "Level Max: Challenging",
-				q: "Some painters respect only those sculptors who are wealthier than they are.",
+				q: "Some painter respects only those sculptors who are wealthier than she is.",
 				d: "Domain: persons | Px: x is a painter, Sx: x is a sculptor, Rxy: x respects y, Wxy: x is wealthier than y",
 				a: ["∃x(Px&∀y(Rxy→(Sy&Wyx)))"],
 				t: "No hint!"
 			},
 			{
 				level: "Level Max: Challenging",
-				q: "If a coach supports all players who support her, then she is supported by all players.",
+				q: "Every coach who supports all players who support her is supported by all players.",
 				d: "Domain: persons | Cx: x is a coach, Px: x is a player, Sxy: x supports y",
 				a: ["∀x((Cx&∀y((Py&Syx)→Sxy))→∀y(Py→Syx))", "∀x(Cx→(∀y((Py&Syx)→Sxy)→∀y(Py→Syx)))", "∀x((Cx&∀y((Py&Syx)→Sxy))→∀z(Pz→Szx))"],
 				t: "No hint!"
@@ -456,7 +456,7 @@
 			userans = userans.replaceAll("E!", "∃");
 
 			if (solved === true) {
-				document.getElementById("reveal").innerText = questions[current].a;
+				document.getElementById("reveal").innerText = questions[current].a.join("  /  ");
 			} else {
 				let res = areEquivalent(userans, questions[current].a[0]);
 
@@ -545,7 +545,7 @@
 		});
 
 		function reveal() {
-			document.getElementById("reveal").innerText = questions[current].a;
+			document.getElementById("reveal").innerText = questions[current].a.join("  /  ");
 			solved = true;
 		}
 
@@ -753,3 +753,4 @@
 	</script>
 </body>
 </html>
+
